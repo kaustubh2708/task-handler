@@ -49,6 +49,36 @@ A modern, responsive task management application built with React, TypeScript, a
 
 4. Open your browser and navigate to `http://localhost:5173`
 
+## Deployment
+
+### Deploy to Vercel
+
+This project is optimized for Vercel deployment:
+
+1. **Quick Deploy**: 
+   [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/kaustubh2708/task-handler.git)
+
+2. **Manual Deployment**:
+   ```bash
+   # Install Vercel CLI
+   npm i -g vercel
+   
+   # Deploy
+   vercel
+   ```
+
+3. **GitHub Integration**:
+   - Connect your GitHub repository to Vercel
+   - Automatic deployments on every push to main branch
+   - Preview deployments for pull requests
+
+### Build Configuration
+
+The project includes:
+- `vercel.json` - Vercel deployment configuration
+- `.vercelignore` - Files to exclude from deployment
+- Optimized Vite build settings for production
+
 ### Available Scripts
 
 - `npm run dev` - Start development server

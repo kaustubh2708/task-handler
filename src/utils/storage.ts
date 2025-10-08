@@ -1,4 +1,4 @@
-import { BoardData, Task } from '../types';
+import { BoardData } from '../types';
 
 const STORAGE_KEY = 'task-handler-data';
 const CLEANUP_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours in milliseconds

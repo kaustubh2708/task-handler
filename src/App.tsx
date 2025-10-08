@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   DndContext,
   DragEndEvent,
@@ -86,7 +86,6 @@ function App() {
       const overItems = prev.columns[overContainer].taskIds;
 
       // Find the indexes for the items
-      const activeIndex = activeItems.indexOf(activeId);
       const overIndex = overItems.indexOf(overId);
 
       let newIndex: number;
