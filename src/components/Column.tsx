@@ -7,9 +7,10 @@ import Task from './Task';
 interface ColumnProps {
   column: ColumnType;
   tasks: TaskType[];
+  onRemoveTask: (taskId: string) => void;
 }
 
-const Column: React.FC<ColumnProps> = ({ column, tasks }) => {
+const Column: React.FC<ColumnProps> = ({ column, tasks, onRemoveTask }) => {
   const { setNodeRef, isOver } = useDroppable({
     id: column.id,
   });
@@ -27,7 +28,7 @@ const Column: React.FC<ColumnProps> = ({ column, tasks }) => {
       >
         <SortableContext items={tasks.map(task => task.id)} strategy={verticalListSortingStrategy}>
           {tasks.map((task) => (
-            <Task key={task.id} task={task} />
+            <Task key={task.id} task={task} onRemove={onRemoveTask} />
           ))}
         </SortableContext>
       </div>

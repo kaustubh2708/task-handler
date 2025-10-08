@@ -2,13 +2,14 @@ import React from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Task as TaskType } from '../types';
-import { Flag } from 'lucide-react';
+import { Flag, X } from 'lucide-react';
 
 interface TaskProps {
     task: TaskType;
+    onRemove: (taskId: string) => void;
 }
 
-const Task: React.FC<TaskProps> = ({ task }) => {
+const Task: React.FC<TaskProps> = ({ task, onRemove }) => {
     const {
         attributes,
         listeners,
@@ -48,9 +49,21 @@ const Task: React.FC<TaskProps> = ({ task }) => {
         >
             <div className="flex items-start justify-between mb-2">
                 <p className="text-sm text-gray-800 flex-1 mr-2">{task.content}</p>
-                <div className={`px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${priorityTextColors[task.priority]}`}>
-                    <Flag className="w-3 h-3" />
-                    {task.priority}
+                <div className="flex items-center gap-2">
+                    <div className={`px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${priorityTextColors[task.priority]}`}>
+                        <Flag className="w-3 h-3" />
+                        {task.priority}
+                    </div>
+                    <button
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onRemove(task.id);
+                        }}
+                        className="p-1 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
+                        title="Remove task"
+                    >
+                        <X className="w-3 h-3" />
+                    </button>
                 </div>
             </div>
             <div className="text-xs text-gray-500 space-y-1">

@@ -208,6 +208,34 @@ function App() {
     });
   };
 
+  const removeTask = (taskId: string) => {
+    // Find which column contains the task
+    const columnId = Object.keys(data.columns).find(colId =>
+      data.columns[colId].taskIds.includes(taskId)
+    );
+
+    if (!columnId) return;
+
+    // Remove task from tasks object
+    const updatedTasks = { ...data.tasks };
+    delete updatedTasks[taskId];
+
+    // Remove task from column
+    const updatedColumn = {
+      ...data.columns[columnId],
+      taskIds: data.columns[columnId].taskIds.filter(id => id !== taskId),
+    };
+
+    setData({
+      ...data,
+      tasks: updatedTasks,
+      columns: {
+        ...data.columns,
+        [columnId]: updatedColumn,
+      },
+    });
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="max-w-6xl mx-auto">
@@ -261,12 +289,12 @@ function App() {
               const column = data.columns[columnId];
               const tasks = column.taskIds.map((taskId) => data.tasks[taskId]);
 
-              return <Column key={column.id} column={column} tasks={tasks} />;
+              return <Column key={column.id} column={column} tasks={tasks} onRemoveTask={removeTask} />;
             })}
           </div>
 
           <DragOverlay>
-            {activeTask ? <TaskComponent task={activeTask} /> : null}
+            {activeTask ? <TaskComponent task={activeTask} onRemove={() => {}} /> : null}
           </DragOverlay>
         </DndContext>
       </div>
