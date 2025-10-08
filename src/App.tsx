@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   DndContext,
   DragEndEvent,
@@ -15,9 +15,24 @@ import { initialData } from './data/initialData';
 import Column from './components/Column';
 import AddTaskForm from './components/AddTaskForm';
 import TaskComponent from './components/Task';
+import { 
+  saveToStorage, 
+  loadFromStorage, 
+  cleanupExpiredTasks, 
+  markTaskAsCompleted,
+  initializeCleanupInterval 
+} from './utils/storage';
 
 function App() {
-  const [data, setData] = useState<BoardData>(initialData);
+  const [data, setData] = useState<BoardData>(() => {
+    // Load from localStorage on initial render, fallback to initialData
+    const storedData = loadFromStorage();
+    if (storedData) {
+      // Clean up expired tasks on app load
+      return cleanupExpiredTasks(storedData);
+    }
+    return initialData;
+  });
   const [activeTask, setActiveTask] = useState<Task | null>(null);
 
   const sensors = useSensors(
@@ -27,6 +42,23 @@ function App() {
       },
     })
   );
+
+  // Update data and save to localStorage
+  const updateData = useCallback((newData: BoardData) => {
+    setData(newData);
+    saveToStorage(newData);
+  }, []);
+
+  // Initialize cleanup interval on component mount
+  useEffect(() => {
+    const cleanup = initializeCleanupInterval(updateData);
+    return cleanup; // Cleanup interval on unmount
+  }, [updateData]);
+
+  // Save to localStorage whenever data changes
+  useEffect(() => {
+    saveToStorage(data);
+  }, [data]);
 
   const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
@@ -67,7 +99,7 @@ function App() {
         newIndex = overIndex >= 0 ? overIndex + modifier : overItems.length + 1;
       }
 
-      return {
+      let updatedData = {
         ...prev,
         columns: {
           ...prev.columns,
@@ -85,6 +117,11 @@ function App() {
           },
         },
       };
+
+      // Mark task as completed/uncompleted based on target column
+      updatedData = markTaskAsCompleted(updatedData, activeId, overContainer);
+
+      return updatedData;
     });
   };
 
@@ -111,16 +148,23 @@ function App() {
       const overIndex = data.columns[overContainer].taskIds.indexOf(overId);
 
       if (activeIndex !== overIndex) {
-        setData((prev) => ({
-          ...prev,
-          columns: {
-            ...prev.columns,
-            [overContainer]: {
-              ...prev.columns[overContainer],
-              taskIds: arrayMove(prev.columns[overContainer].taskIds, activeIndex, overIndex),
+        setData((prev) => {
+          let updatedData = {
+            ...prev,
+            columns: {
+              ...prev.columns,
+              [overContainer]: {
+                ...prev.columns[overContainer],
+                taskIds: arrayMove(prev.columns[overContainer].taskIds, activeIndex, overIndex),
+              },
             },
-          },
-        }));
+          };
+
+          // Mark task as completed/uncompleted based on target column
+          updatedData = markTaskAsCompleted(updatedData, activeId, overContainer);
+
+          return updatedData;
+        });
       }
     }
 
@@ -170,6 +214,36 @@ function App() {
         <header className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-800 mb-2">Task Handler</h1>
           <p className="text-gray-600">Simple task management with drag and drop</p>
+          
+          {/* Task Statistics and Cleanup */}
+          <div className="mt-4 flex justify-center items-center gap-4 text-sm text-gray-600">
+            <div className="flex items-center gap-4">
+              <span>Total Tasks: {Object.keys(data.tasks).length}</span>
+              <span>Completed: {data.columns['column-3']?.taskIds.length || 0}</span>
+              <span>
+                Expiring Soon: {
+                  data.columns['column-3']?.taskIds.filter(taskId => {
+                    const task = data.tasks[taskId];
+                    if (!task.completedAt) return false;
+                    const timeSinceCompletion = Date.now() - task.completedAt.getTime();
+                    const hoursLeft = (48 * 60 * 60 * 1000 - timeSinceCompletion) / (60 * 60 * 1000);
+                    return hoursLeft <= 24 && hoursLeft > 0;
+                  }).length || 0
+                }
+              </span>
+            </div>
+            <button
+              onClick={() => {
+                const cleanedData = cleanupExpiredTasks(data);
+                if (cleanedData !== data) {
+                  updateData(cleanedData);
+                }
+              }}
+              className="px-3 py-1 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors text-xs"
+            >
+              Clean Expired Tasks
+            </button>
+          </div>
         </header>
 
         <div className="mb-6">

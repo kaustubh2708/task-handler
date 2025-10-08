@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Flag } from 'lucide-react';
 import { Task } from '../types';
 
 interface AddTaskFormProps {
@@ -8,21 +8,29 @@ interface AddTaskFormProps {
 
 const AddTaskForm: React.FC<AddTaskFormProps> = ({ onAddTask }) => {
   const [content, setContent] = useState('');
+  const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (content.trim()) {
       onAddTask({
         content: content.trim(),
-        priority: 'medium',
+        priority,
       });
       setContent('');
+      setPriority('medium');
     }
   };
 
+  const priorityOptions = [
+    { value: 'low', label: 'Low Priority', color: 'text-green-600', bgColor: 'bg-green-50 border-green-200' },
+    { value: 'medium', label: 'Medium Priority', color: 'text-yellow-600', bgColor: 'bg-yellow-50 border-yellow-200' },
+    { value: 'high', label: 'High Priority', color: 'text-red-600', bgColor: 'bg-red-50 border-red-200' },
+  ];
+
   return (
     <form onSubmit={handleSubmit} className="mb-6">
-      <div className="flex gap-2">
+      <div className="flex gap-2 mb-2">
         <input
           type="text"
           value={content}
@@ -37,6 +45,28 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({ onAddTask }) => {
           <Plus className="w-4 h-4" />
           Add Task
         </button>
+      </div>
+      
+      {/* Priority Selector */}
+      <div className="flex gap-2">
+        <span className="text-sm text-gray-600 flex items-center py-2">
+          <Flag className="w-4 h-4 mr-1" />
+          Priority:
+        </span>
+        {priorityOptions.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            onClick={() => setPriority(option.value as 'low' | 'medium' | 'high')}
+            className={`px-3 py-1 text-xs font-medium rounded-full border transition-colors ${
+              priority === option.value
+                ? `${option.bgColor} ${option.color} border-current`
+                : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
       </div>
     </form>
   );

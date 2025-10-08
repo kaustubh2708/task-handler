@@ -3,6 +3,7 @@ export interface Task {
   content: string;
   priority: 'low' | 'medium' | 'high';
   createdAt: Date;
+  completedAt?: Date;
 }
 
 export interface Column {
